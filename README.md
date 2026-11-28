@@ -28,7 +28,7 @@ The project uses a **synchronized folder**: every file under `FoodAR/` is automa
 
 | Area | Implementation |
 |---|---|
-| Launch | Opens straight into "Demo Café". Asks only for camera access. |
+| Launch | Opens straight into "Maple & Crumb". Asks only for camera access. |
 | AR | One `ARView` and world-tracking session, horizontal planes. A centred reticle raycasts about 10×/s (existing plane first, estimated plane only when tracking is normal). Tap or **Tap to place** creates one world anchor. |
 | TrueScale | Each model is uniformly scaled so its largest horizontal footprint equals `targetWidthMeters`, centred, with its bottom at table height. No pinch-to-resize. Sizes are labelled **Illustrative** unless `scaleIsVerified`. |
 | Browsing | Swipe the card or the camera view, or use ‹ › arrows. The latest selection wins: the old dish and its label stay until the new model is ready, then both swap together on the same anchor. |
@@ -55,6 +55,21 @@ The menu is `FoodAR/Resources/Menu/demo-menu.json`, which is local and offline:
 
 The 60–90 s script, fallback sequence and pre-demo checklist are in [DEMO.md](DEMO.md). In short: well-lit table, aim at the **table, not the floor**, place the pancakes, walk around them, swipe to the bun ("same spot, different portion size"), and say that sizes are illustrative.
 
+## App Clip + QR demo (needs a paid developer team)
+
+Target `FoodARClip` (bundle id `<app id>.Clip`) compiles the same sources as the app, so the Clip opens straight into the same camera screen. `InvocationRouter` accepts `https://example.com/foodar/r/demo-restaurant`; any other URL also opens the bundled menu, and nothing is fetched. Personal (free) teams can't sign App Clips; Apple's signing service refuses them.
+
+1. Delete the full **FoodAR** app from the iPhone. If the full app is installed, iOS opens it instead of showing the App Clip card.
+2. Build and install the Clip with your paid team. If another team already owns the default bundle id, set `BUNDLE_BASE`:
+   `TEAM_ID=<paid team id> TARGET=FoodARClip scripts/device-run.sh`
+3. On the iPhone, open **Settings → Developer → App Clips Testing → Local Experiences → Register Local Experience**:
+   - URL prefix: `https://example.com/foodar/r/demo-restaurant`
+   - Bundle ID: the Clip's bundle id (e.g. `com.bernardodr.FoodAR.Clip`)
+   - Title: `See our food in 3D`; subtitle: `Explore the menu at your table.`; action: **Open**
+4. Show or print [Demo/foodar-table-card.png](Demo/foodar-table-card.png) (or the bare [QR](Demo/foodar-appclip-qr.png)) and scan it with the Camera app or Code Scanner. The real App Clip card appears; tap **Open**.
+
+Be honest in the demo: this is a **locally registered experience on a prepared phone**. The Clip is already cached, so it opens instantly. A public rollout needs App Store Connect configuration and a real domain, and a first-time scan would include a download.
+
 ## Known limitations
 
 - **Not built or device-tested yet** (see status above).
@@ -62,4 +77,4 @@ The 60–90 s script, fallback sequence and pre-demo checklist are in [DEMO.md](
 - The pancakes load first at 31.9 MB, which may miss the "first dish within 10 s" target. Swap the two entries in the manifest if it's slow.
 - The pancakes' bounds include scattered berries and the fork, so the plate sits about 5 cm off the anchor point.
 - Any horizontal plane can be chosen, including the floor; the user confirms placement with a tap.
-- No App Clip or QR launch, and no table-marker recognition (P1, not started). The bundled models (41 MB) exceed a typical App Clip size budget.
+- App Clip target exists and builds, but **is not signed or tested yet** (needs a paid Apple Developer team; see below). No table-marker recognition. The Clip carries all 41 MB of models, which is fine for a locally registered demo but above Apple's size budget for public QR/NFC App Clips.

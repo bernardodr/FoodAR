@@ -117,7 +117,7 @@ Expected: no AR crash and the menu preview is labelled "Menu preview"/"AR unavai
 
 ## 3. Live demo (60–90 s)
 
-**Dishes** come from `FoodAR/Resources/Menu/demo-menu.json` (read 13:58; re-check it before rehearsal). Restaurant: **Demo Café**, 2 dishes. The card strings below are rendered by the app's own `formattedPrice`/`sizeLabel` (en_GB):
+**Dishes** come from `FoodAR/Resources/Menu/demo-menu.json` (read 13:58; re-check it before rehearsal). Restaurant: **Maple & Crumb**, 2 dishes. The card strings below are rendered by the app's own `formattedPrice`/`sizeLabel` (en_GB):
 
 | # | Card name | Price | Size label | Model | Original name |
 |---|---|---|---|---|---|

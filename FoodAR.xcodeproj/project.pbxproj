@@ -8,6 +8,7 @@
 
 /* Begin PBXFileReference section */
 		F00DA0000000000000000001 /* FoodAR.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FoodAR.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F00DA0000000000000000011 /* FoodARClip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FoodARClip.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -20,6 +21,13 @@
 
 /* Begin PBXFrameworksBuildPhase section */
 		F00DA0000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F00DA0000000000000000017 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -41,6 +49,7 @@
 			isa = PBXGroup;
 			children = (
 				F00DA0000000000000000001 /* FoodAR.app */,
+				F00DA0000000000000000011 /* FoodARClip.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +79,28 @@
 			productReference = F00DA0000000000000000001 /* FoodAR.app */;
 			productType = "com.apple.product-type.application";
 		};
+		F00DA0000000000000000012 /* FoodARClip */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F00DA0000000000000000013 /* Build configuration list for PBXNativeTarget "FoodARClip" */;
+			buildPhases = (
+				F00DA0000000000000000016 /* Sources */,
+				F00DA0000000000000000017 /* Frameworks */,
+				F00DA0000000000000000018 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F00DA0000000000000000002 /* FoodAR */,
+			);
+			name = FoodARClip;
+			packageProductDependencies = (
+			);
+			productName = FoodARClip;
+			productReference = F00DA0000000000000000011 /* FoodARClip.app */;
+			productType = "com.apple.product-type.application.on-demand-install-capable";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -81,6 +112,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					F00DA0000000000000000006 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					F00DA0000000000000000012 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -100,6 +134,7 @@
 			projectRoot = "";
 			targets = (
 				F00DA0000000000000000006 /* FoodAR */,
+				F00DA0000000000000000012 /* FoodARClip */,
 			);
 		};
 /* End PBXProject section */
@@ -112,10 +147,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F00DA0000000000000000018 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		F00DA0000000000000000008 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F00DA0000000000000000016 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -163,6 +212,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				FOODAR_APP_BUNDLE_ID = com.bernardodr.FoodAR;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -226,6 +276,7 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				FOODAR_APP_BUNDLE_ID = com.bernardodr.FoodAR;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -266,7 +317,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.bernardodr.FoodAR;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FOODAR_APP_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -296,8 +347,74 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.bernardodr.FoodAR;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FOODAR_APP_BUNDLE_ID)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		F00DA0000000000000000014 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/FoodARClip.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/FoodARClip-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = FoodAR;
+				INFOPLIST_KEY_NSCameraUsageDescription = "FoodAR uses your camera to show dishes at their serving size on your table.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "FoodAR saves the photos and clips you choose to your library.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FOODAR_APP_BUNDLE_ID).Clip";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APPCLIP";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F00DA0000000000000000015 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/FoodARClip.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/FoodARClip-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = FoodAR;
+				INFOPLIST_KEY_NSCameraUsageDescription = "FoodAR uses your camera to show dishes at their serving size on your table.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "FoodAR saves the photos and clips you choose to your library.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FOODAR_APP_BUNDLE_ID).Clip";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) APPCLIP";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -321,6 +438,15 @@
 			buildConfigurations = (
 				F00DA000000000000000000C /* Debug */,
 				F00DA000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F00DA0000000000000000013 /* Build configuration list for PBXNativeTarget "FoodARClip" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F00DA0000000000000000014 /* Debug */,
+				F00DA0000000000000000015 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

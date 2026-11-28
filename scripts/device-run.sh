@@ -9,12 +9,21 @@
 # is installed.
 #
 # Usage: TEAM_ID=XXXXXXXXXX scripts/device-run.sh [--no-launch]
+#        TEAM_ID=XXXXXXXXXX TARGET=FoodARClip scripts/device-run.sh     # the App Clip (paid team only)
+# BUNDLE_BASE overrides the app bundle id (the Clip is "<BUNDLE_BASE>.Clip"). Needed when a
+# different team already owns com.bernardodr.FoodAR, e.g. BUNDLE_BASE=com.yourname.FoodAR.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TEAM_ID="${TEAM_ID:?Set TEAM_ID to your Apple Developer team ID (Xcode → Settings → Accounts)}"
-BUNDLE_ID="com.bernardodr.FoodAR"
-APP="build/Products/Debug-iphoneos/FoodAR.app"
+TARGET="${TARGET:-FoodAR}"
+BUNDLE_BASE="${BUNDLE_BASE:-com.bernardodr.FoodAR}"
+case "$TARGET" in
+  FoodAR) BUNDLE_ID="$BUNDLE_BASE" ;;
+  FoodARClip) BUNDLE_ID="$BUNDLE_BASE.Clip" ;;
+  *) echo "TARGET must be FoodAR or FoodARClip" >&2; exit 2 ;;
+esac
+APP="build/Products/Debug-iphoneos/$TARGET.app"
 LOG="build/device-run.log"
 mkdir -p build
 
@@ -25,8 +34,9 @@ if [ -z "$DEVICE_ID" ]; then
 fi
 echo "Device: $DEVICE_ID"
 
-echo "Building (log: $LOG)…"
-if ! xcodebuild -project FoodAR.xcodeproj -target FoodAR -configuration Debug -sdk iphoneos \
+echo "Building $TARGET ($BUNDLE_ID, log: $LOG)…"
+if ! xcodebuild -project FoodAR.xcodeproj -target "$TARGET" -configuration Debug -sdk iphoneos \
+    FOODAR_APP_BUNDLE_ID="$BUNDLE_BASE" \
     SYMROOT=build/Products OBJROOT=build/Intermediates \
     'EXCLUDED_SOURCE_FILE_NAMES=Assets.xcassets' \
     DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \

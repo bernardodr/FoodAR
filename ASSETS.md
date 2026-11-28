@@ -32,7 +32,7 @@ Total model payload is 41.4 MB. That is fine for the full app but far over a con
 `FoodAR/Resources/Assets.xcassets/pancakes.imageset` and `cinnamon-bun.imageset` hold single-scale 512×512 JPEGs. They are renders of the actual bundled models made offline with SceneKit `SCNRenderer`: 3/4 view, soft studio lighting, cream `#F6F4EC` background to match the card. They are not photos and not retouched. Asset names match each dish's `thumbnailAsset`. (`qlmanage -t` hung in this non-GUI session, so SceneKit was used instead.)
 
 ## Manifest
-`FoodAR/Resources/Menu/demo-menu.json`: menu id `demo-restaurant`, name "Demo Café", GBP.
+`FoodAR/Resources/Menu/demo-menu.json`: menu id `demo-restaurant`, name "Maple & Crumb", GBP.
 
 | # | id | Name | Category | Price (fictional) | Model | Width |
 |---|---|---|---|---|---|---|
