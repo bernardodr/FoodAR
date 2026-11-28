@@ -46,6 +46,7 @@ The menu is `FoodAR/Resources/Menu/demo-menu.json`, which is local and offline:
 |---|---|---|---|
 | Blueberry & Walnut Pancakes (£9.50) | `pancakes.usdz` (Apple AR Quick Look sample) | 31.9 MB | ~29 cm incl. garnish |
 | Cinnamon Bun (£3.75) | `cinnamon-bun.usdz` (Object Capture scan, source unconfirmed) | 9.5 MB | ~9.5 cm |
+| Hackathon Bagel (£4.04) | `hackathon-bagel.usdz` (salt beef bagel, Object Capture scan made by the project owner at the hackathon, 2026-11-28) | 9.2 MB | ~14 cm (as scanned) |
 
 **To add or replace a dish:** drop the `.usdz` into `FoodAR/Resources/Models/`, add an entry to `demo-menu.json` (exact `modelFile` name, honest `targetWidthMeters`, `scaleIsVerified: false` unless restaurant-measured), and optionally a thumbnail imageset with the same name as `thumbnailAsset`. Then run `scripts/run-logic-checks.sh`. Full details, measured bounds and licence notes are in [ASSETS.md](ASSETS.md).
 
@@ -73,7 +74,6 @@ Be honest in the demo: this is a **locally registered experience on a prepared p
 ## Known limitations
 
 - **Not built or device-tested yet** (see status above).
-- Only two dishes; the spec prefers three.
 - The pancakes load first at 31.9 MB, which may miss the "first dish within 10 s" target. Swap the two entries in the manifest if it's slow.
 - The pancakes' bounds include scattered berries and the fork, so the plate sits about 5 cm off the anchor point.
 - Any horizontal plane can be chosen, including the floor; the user confirms placement with a tap.

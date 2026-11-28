@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "hackathon-bagel-thumbnail.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

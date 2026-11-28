@@ -65,3 +65,15 @@ Total model payload is 41.4 MB. That is fine for the full app but far over a con
    - The dish name and description must describe what the model actually shows.
 5. Thumbnail (optional): add `FoodAR/Resources/Assets.xcassets/<name>.imageset/` with a render of the model plus a `Contents.json` like the existing ones, and set `thumbnailAsset` to `<name>`. If there is no thumbnail, set `thumbnailAsset: null`; the UI shows a text fallback.
 6. Validate: `MenuRepository.validationIssues(in:)` must return `[]`. A missing model file does not break menu loading: `modelURL(for:)` returns nil, and the AR layer shows its retry/skip fallback for that dish.
+
+## Added 2026-11-28 15:45: Hackathon Bagel
+
+| Field | Value |
+|---|---|
+| File | `FoodAR/Resources/Models/hackathon-bagel.usdz` (9,232,392 B, byte-identical copy of the owner's `Hackathon bagle.usdz`) |
+| Depicts | Half a salt beef bagel with pickles, mustard/mayonnaise and rocket, on its paper |
+| Source / licence | Scanned by the project owner with Object Capture at the hackathon. Owned by the project; no third-party licence. |
+| Bounds (RealityKit) | 0.142 × 0.060 × 0.077 m (W × H × D), Y-up, bottom at y = 0, metre units; ~25k triangles, 2048-px-class textures |
+| Manifest | `targetWidthMeters` 0.142 (scan's own metric footprint), `scaleIsVerified` false (not checked against a ruler), yaw 0 |
+| Thumbnail | `hackathon-bagel` (512 px SceneKit render of the model, in Thumbnails/ and the asset catalog) |
+| Copy | Description and ingredients are deliberately humorous; the allergen list is kept realistic (wheat, mustard, eggs). |

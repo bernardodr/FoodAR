@@ -50,6 +50,31 @@
         "Milk",
         "Eggs"
       ]
+    },
+    {
+      "id": "hackathon-bagel",
+      "name": "Hackathon Bagel",
+      "originalName": "Sista minuten-bagel",
+      "category": "Hackathon Specials",
+      "description": "Half a salt beef bagel with pickles, mustard and rocket, hand-scanned mid-hackathon by a sleep-deprived developer. Best eaten one-handed while fixing a build.",
+      "priceMinorUnits": 404,
+      "modelFile": "hackathon-bagel.usdz",
+      "thumbnailAsset": "hackathon-bagel",
+      "targetWidthMeters": 0.142,
+      "scaleIsVerified": false,
+      "yawDegrees": 0,
+      "ingredients": [
+        "Hand-rolled bagel, proofed during the opening keynote",
+        "Salt beef, sliced thinner than our test coverage",
+        "Pickles, one for every unresolved merge conflict",
+        "English mustard, as strong as the 3 a.m. coffee",
+        "Rocket leaves, so it technically counts as a balanced meal"
+      ],
+      "allergens": [
+        "Cereals containing gluten (wheat)",
+        "Mustard",
+        "Eggs (mayonnaise)"
+      ]
     }
   ]
 }
