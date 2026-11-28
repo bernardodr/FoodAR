@@ -1,0 +1,37 @@
+{
+  "id": "demo-restaurant",
+  "name": "Demo Café",
+  "currencyCode": "GBP",
+  "dishes": [
+    {
+      "id": "pancakes",
+      "name": "Blueberry & Walnut Pancakes",
+      "originalName": null,
+      "category": "Brunch",
+      "description": "A tall stack of pancakes topped with fresh blueberries and chopped walnuts, served on a plate.",
+      "priceMinorUnits": 950,
+      "modelFile": "pancakes.usdz",
+      "thumbnailAsset": "pancakes",
+      "targetWidthMeters": 0.29,
+      "scaleIsVerified": false,
+      "yawDegrees": 0,
+      "ingredients": null,
+      "allergens": null
+    },
+    {
+      "id": "cinnamon-bun",
+      "name": "Cinnamon Bun",
+      "originalName": null,
+      "category": "Bakery",
+      "description": "A glazed, hand-twisted bun with swirls of cinnamon filling.",
+      "priceMinorUnits": 375,
+      "modelFile": "cinnamon-bun.usdz",
+      "thumbnailAsset": "cinnamon-bun",
+      "targetWidthMeters": 0.095,
+      "scaleIsVerified": false,
+      "yawDegrees": 0,
+      "ingredients": null,
+      "allergens": null
+    }
+  ]
+}
