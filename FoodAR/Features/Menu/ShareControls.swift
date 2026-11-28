@@ -5,18 +5,24 @@ import SwiftUI
 /// Liquid Glass on iOS 26+, grouped in one `GlassEffectContainer` so the shapes blend.
 struct PlacedActionBar: View {
     private let isShareEnabled: Bool
+    private let restaurantName: String
     private let onReposition: () -> Void
     private let onSharePhoto: () -> Void
     private let onShareClip: () -> Void
+    private let onShareRestaurant: () -> Void
 
     init(isShareEnabled: Bool,
+         restaurantName: String,
          onReposition: @escaping () -> Void,
          onSharePhoto: @escaping () -> Void,
-         onShareClip: @escaping () -> Void) {
+         onShareClip: @escaping () -> Void,
+         onShareRestaurant: @escaping () -> Void) {
         self.isShareEnabled = isShareEnabled
+        self.restaurantName = restaurantName
         self.onReposition = onReposition
         self.onSharePhoto = onSharePhoto
         self.onShareClip = onShareClip
+        self.onShareRestaurant = onShareRestaurant
     }
 
     var body: some View {
@@ -53,7 +59,9 @@ struct PlacedActionBar: View {
     }
 
     private var shareMenu: some View {
-        ShareCaptureMenu(isEnabled: isShareEnabled, onSharePhoto: onSharePhoto, onShareClip: onShareClip)
+        ShareCaptureMenu(isEnabled: isShareEnabled, restaurantName: restaurantName,
+                         onSharePhoto: onSharePhoto, onShareClip: onShareClip,
+                         onShareRestaurant: onShareRestaurant)
     }
 }
 
@@ -61,13 +69,19 @@ struct PlacedActionBar: View {
 /// by the system share sheet. Prominent Forest glass capsule with a text label.
 struct ShareCaptureMenu: View {
     private let isEnabled: Bool
+    private let restaurantName: String
     private let onSharePhoto: () -> Void
     private let onShareClip: () -> Void
+    private let onShareRestaurant: () -> Void
 
-    init(isEnabled: Bool, onSharePhoto: @escaping () -> Void, onShareClip: @escaping () -> Void) {
+    init(isEnabled: Bool, restaurantName: String,
+         onSharePhoto: @escaping () -> Void, onShareClip: @escaping () -> Void,
+         onShareRestaurant: @escaping () -> Void) {
         self.isEnabled = isEnabled
+        self.restaurantName = restaurantName
         self.onSharePhoto = onSharePhoto
         self.onShareClip = onShareClip
+        self.onShareRestaurant = onShareRestaurant
     }
 
     var body: some View {
@@ -78,6 +92,17 @@ struct ShareCaptureMenu: View {
             Button(action: onShareClip) {
                 Label("Share 5-Second Clip", systemImage: "video")
             }
+            Divider()
+            Button(action: onShareRestaurant) {
+                // Title + subtitle, as in system menus.
+                Label {
+                    Text("Share \(restaurantName)")
+                    Text("App Clip link")
+                } icon: {
+                    Image(systemName: "appclip")
+                }
+            }
+            .accessibilityLabel("Share \(restaurantName) App Clip link")
         } label: {
             Label("Share", systemImage: "square.and.arrow.up")
                 .labelStyle(.titleAndIcon)
@@ -87,7 +112,7 @@ struct ShareCaptureMenu: View {
         .buttonStyle(PrimaryCapsuleButtonStyle())
         .disabled(!isEnabled)
         .accessibilityLabel("Share")
-        .accessibilityHint("Share a photo or a 5-second clip of the dish on your table.")
+        .accessibilityHint("Share a photo or a 5-second clip of the dish, or this restaurant's App Clip link.")
     }
 }
 

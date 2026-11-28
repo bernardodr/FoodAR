@@ -346,6 +346,17 @@ final class ExperienceViewModel {
         }
     }
 
+    /// Shares the restaurant's App Clip link (the same URL as the table QR code).
+    func shareRestaurantLink() {
+        guard capture == .idle, let menu,
+              let url = InvocationRouter.invocationURL(for: menu.id) else { return }
+        capture = .sharing
+        let icon = committedDish.flatMap { Self.thumbnail(for: $0) }
+        SharePresenter.present(.link(url), title: "\(menu.name) · See our food in 3D", icon: icon) { [weak self] in
+            self?.finishCapture(message: nil)
+        }
+    }
+
     private func captureService(for controller: ARSceneController) -> ARCaptureService {
         if let captureService { return captureService }
         let service = ARCaptureService(arView: controller.arView)

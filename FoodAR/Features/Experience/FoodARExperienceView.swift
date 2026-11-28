@@ -173,9 +173,11 @@ struct FoodARExperienceView: View {
             } else {
                 PlacedActionBar(
                     isShareEnabled: model.canShare,
+                    restaurantName: model.restaurantName,
                     onReposition: { model.reposition() },
                     onSharePhoto: { model.sharePhoto() },
-                    onShareClip: { model.shareClip() }
+                    onShareClip: { model.shareClip() },
+                    onShareRestaurant: { model.shareRestaurantLink() }
                 )
                 .transition(.opacity)
             }

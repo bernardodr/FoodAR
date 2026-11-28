@@ -5,6 +5,8 @@ import UIKit
 enum SharePayload {
     case photo(UIImage)
     case clip(URL)
+    /// The restaurant's App Clip link.
+    case link(URL)
 }
 
 /// Presents the standard iOS share sheet (Apple HIG: use the system sheet, not custom social
@@ -55,6 +57,7 @@ private final class ShareItemSource: NSObject, UIActivityItemSource {
         switch payload {
         case .photo(let image): return image
         case .clip(let url): return url
+        case .link(let url): return url
         }
     }
 
@@ -79,6 +82,10 @@ private final class ShareItemSource: NSObject, UIActivityItemSource {
         switch payload {
         case .photo(let image): preview = image
         case .clip: preview = icon
+        case .link(let url):
+            metadata.url = url
+            metadata.originalURL = url
+            preview = icon
         }
         if let preview {
             metadata.imageProvider = NSItemProvider(object: preview)

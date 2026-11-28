@@ -8,6 +8,15 @@ import Foundation
 enum InvocationRouter {
     static let demoRestaurantID = "demo-restaurant"
 
+    /// The shareable App Clip link for a restaurant (same URL the table QR code encodes).
+    static func invocationURL(for restaurantID: String) -> URL? {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "example.com"
+        components.path = "/foodar/r/\(restaurantID)"
+        return components.url
+    }
+
     static func restaurantID(for url: URL?) -> String {
         guard let url, url.scheme == "https",
               let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
