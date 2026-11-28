@@ -256,6 +256,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = FoodAR;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FoodAR uses your camera to show dishes at their serving size on your table.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "FoodAR saves the photos and clips you choose to your library.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -285,6 +286,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = FoodAR;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FoodAR uses your camera to show dishes at their serving size on your table.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "FoodAR saves the photos and clips you choose to your library.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

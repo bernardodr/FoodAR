@@ -173,7 +173,7 @@ Found on disk (user archive, iCloud "dataless" placeholders — must download be
 Source dir: `/Users/danielbe/Documents/old mac docs/Innovation_Ideas/Archive/AR-Demo/AR_ios_carousel/public/models/`
 
 ## Gates
-- Gate 1 — real first dish on phone: BLOCKED (no Xcode, no device)
+- Gate 1 — real first dish on phone: app BUILT + INSTALLED on iPhone 15 Pro 14:43; awaiting user to trust developer profile, then first placement
 - Gate 2 — two genuine dishes, matching metadata: data side READY (pancakes + cinnamon bun bundled, manifest validated on macOS); device check pending
 - Gate 3 — P0 stable, offline, fallback: pending
 - Gate 4 — demo + truthful handoff: pending
@@ -191,3 +191,10 @@ Source dir: `/Users/danielbe/Documents/old mac docs/Innovation_Ideas/Archive/AR-
   `SDK=$(xcrun --show-sdk-path); find FoodAR -name '*.swift' -print0 | xargs -0 swiftc -typecheck -swift-version 5 -target arm64-apple-ios18.0-macabi -sdk "$SDK" -Fsystem "$SDK/System/iOSSupport/System/Library/Frameworks" -I "$SDK/System/iOSSupport/usr/lib/swift"`
   (with -D DEBUG only `#Preview` fails: PreviewsMacros plugin ships with Xcode.)
 - 14:17 Commit f645015 (source checkpoint). Push to GitHub timed out (HTTP 408) — network appears very slow (Xcode download also stalled at ~2.02 GB). Retrying.
+- 14:27 Xcode 26.6 installed (iOS 26.5 SDK). User ran xcode-select, licence, runFirstLaunch.
+- 14:38 Push to GitHub succeeded (e3fc1d3).
+- 14:40 Scheme builds refused: "iOS 26.5 is not installed" (platform component). Started `xcodebuild -downloadPlatform iOS -architectureVariant arm64` in background. Workaround: target build with -sdk iphoneos; actool needs a sim runtime, so Assets.xcassets excluded via EXCLUDED_SOURCE_FILE_NAMES and thumbnails duplicated as loose PNGs in Resources/Thumbnails/. **First real iOS build: BUILD SUCCEEDED, 0 warnings.** Bundle contains binary, demo-menu.json, both USDZ, both PNGs, NSCameraUsageDescription.
+- 14:42 User chose Personal Team (Xcode account has no paid team). Signed with automatic signing (team passed on command line, not committed). 14:43 installed on iPhone 15 Pro via devicectl; launch blocked until the user trusts the developer profile. Lead took over `scripts/` from D (D finished): added `scripts/device-run.sh`.
+- 14:50 User requests (beyond CLAUDE.md scope, user instruction wins): (1) share button for photo / 5-s clip to social apps; (2) App Clip + QR demo; (3) realistic ingredients/allergens. Lead took ownership of B's CameraOverlays/ShareControls, A's Features/AR additions, C's demo-menu.json (all workers finished).
+- 14:55 **Share feature built + launched on iPhone** (untested by hand yet): header Menu (Share Photo / Share 5-Second Clip) → system share sheet (UIActivityViewController + LPLinkMetadata; media only, so Instagram/X/Threads/Reddit extensions qualify). Photo = ARView.snapshot; clip = RealityKit postProcess frames → H.264 .mp4 via AVAssetWriter (AR render only, no UI). Added NSPhotoLibraryAddUsageDescription. Menu data: realistic ingredients + allergens (sample data for fictional café; UI adds "confirm with staff"), cinnamon bun originalName "Kanelbulle". Build 0 warnings; logic checks 130/130.
+- Next: App Clip target (needs a PAID team — Xcode currently only has the Personal Team; user asked to add the paid Apple ID).

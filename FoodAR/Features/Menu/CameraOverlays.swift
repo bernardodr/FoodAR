@@ -12,13 +12,23 @@ struct RestaurantHeader: View {
     private let name: String
     private let showsReposition: Bool
     private let onReposition: () -> Void
+    private let showsShare: Bool
+    private let isShareEnabled: Bool
+    private let onSharePhoto: () -> Void
+    private let onShareClip: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(name: String, showsReposition: Bool, onReposition: @escaping () -> Void) {
+    init(name: String, showsReposition: Bool, onReposition: @escaping () -> Void,
+         showsShare: Bool = false, isShareEnabled: Bool = true,
+         onSharePhoto: @escaping () -> Void = {}, onShareClip: @escaping () -> Void = {}) {
         self.name = name
         self.showsReposition = showsReposition
         self.onReposition = onReposition
+        self.showsShare = showsShare
+        self.isShareEnabled = isShareEnabled
+        self.onSharePhoto = onSharePhoto
+        self.onShareClip = onShareClip
     }
 
     var body: some View {
@@ -34,6 +44,11 @@ struct RestaurantHeader: View {
 
             Spacer(minLength: FoodARTheme.Spacing.medium)
 
+            if showsShare {
+                ShareCaptureMenu(isEnabled: isShareEnabled, onSharePhoto: onSharePhoto, onShareClip: onShareClip)
+                    .transition(.opacity)
+            }
+
             if showsReposition {
                 Button(action: onReposition) {
                     Image(systemName: "scope")
@@ -46,6 +61,7 @@ struct RestaurantHeader: View {
         }
         .frame(minHeight: FoodARTheme.minTouchTarget)
         .animation(FoodARTheme.transition(reduceMotion: reduceMotion), value: showsReposition)
+        .animation(FoodARTheme.transition(reduceMotion: reduceMotion), value: showsShare)
     }
 }
 

@@ -25,6 +25,17 @@ final class ExperienceViewModel {
         case failed(String)
     }
 
+    /// Photo / clip capture for sharing. Everything else waits while this is not `.idle`.
+    enum CaptureState: Equatable {
+        case idle
+        case photo
+        case recording(secondsRemaining: Int)
+        case finishingClip
+        case sharing
+    }
+
+    static let clipDuration = 5
+
     // MARK: Presentation state
 
     private(set) var loadState: LoadState = .loading
@@ -43,6 +54,11 @@ final class ExperienceViewModel {
     private(set) var selectionFeedback = 0
     private(set) var sceneController: ARSceneController?
     var isShowingDetails = false
+    private(set) var capture: CaptureState = .idle
+    /// Increments on each shutter press (haptic + photo flash).
+    private(set) var shutterFeedback = 0
+    private(set) var photoFlash = 0
+    private(set) var captureMessage: String?
 
     // MARK: Non-observed plumbing
 
@@ -55,6 +71,8 @@ final class ExperienceViewModel {
     @ObservationIgnored private var prepared: (dishID: Dish.ID, entity: Entity)?
     @ObservationIgnored private var placementPrepTask: Task<Void, Never>?
     @ObservationIgnored private var hasStarted = false
+    @ObservationIgnored private var captureService: ARCaptureService?
+    @ObservationIgnored private var captureMessageTask: Task<Void, Never>?
 
     init(menuRepository: MenuRepository = MenuRepository()) {
         self.menuRepository = menuRepository
@@ -85,6 +103,12 @@ final class ExperienceViewModel {
     /// Calm, single-line guidance. nil = show nothing.
     var statusText: String? {
         guard mode == .ar, sceneController != nil else { return nil }
+        if let captureMessage { return captureMessage }
+        switch capture {
+        case .recording: return "Move slowly around the dish"
+        case .finishingClip: return "Preparing clip…"
+        case .idle, .photo, .sharing: break
+        }
         if tracking == .limited || tracking == .interrupted { return "Move your phone slowly" }
         if isPlacing { return "Preparing dish…" }
         switch placement {
@@ -97,7 +121,23 @@ final class ExperienceViewModel {
     }
 
     var showsStatusProgress: Bool {
-        isPlacing || (placement == .scanning && !missedSurface)
+        if capture == .finishingClip { return true }
+        if captureMessage != nil || capture != .idle { return false }
+        return isPlacing || (placement == .scanning && !missedSurface)
+    }
+
+    /// Share is offered once a dish is on the table.
+    var showsShare: Bool { mode == .ar && placement == .placed }
+    var canShare: Bool { showsShare && capture == .idle && !sequencer.hasPending }
+    var isRecordingClip: Bool {
+        switch capture {
+        case .recording, .finishingClip: return true
+        default: return false
+        }
+    }
+    var recordingSecondsRemaining: Int {
+        if case .recording(let seconds) = capture { return seconds }
+        return 0
     }
 
     var issueMessage: String? {
@@ -145,6 +185,7 @@ final class ExperienceViewModel {
     func scenePhaseChanged(_ phase: ScenePhase) {
         switch phase {
         case .background:
+            captureService?.cancelRecording()
             if mode == .ar { sceneController?.pauseSession() }
         case .active:
             if mode == .ar {
@@ -183,12 +224,18 @@ final class ExperienceViewModel {
 
     func showNext() { step(+1) }
     func showPrevious() { step(-1) }
-    func showDetails() { isShowingDetails = true }
-    func browseWithoutAR() { enterPreview(.userChoice) }
+    func showDetails() {
+        guard capture == .idle else { return }
+        isShowingDetails = true
+    }
+    func browseWithoutAR() {
+        guard capture == .idle else { return }
+        enterPreview(.userChoice)
+    }
     func tryAR() { Task { await enterBestMode() } }
 
     func placeDish() {
-        guard mode == .ar, placement != .placed, !isPlacing,
+        guard mode == .ar, placement != .placed, !isPlacing, capture == .idle,
               let controller = sceneController, let dish = committedDish else { return }
         if let prepared, prepared.dishID == dish.id {
             commitPlacement(prepared.entity, for: dish)
@@ -216,7 +263,7 @@ final class ExperienceViewModel {
     }
 
     func reposition() {
-        guard mode == .ar else { return }
+        guard mode == .ar, capture == .idle else { return }
         sequencer.cancelPending()
         dishIssue = nil
         missedSurface = false
@@ -243,6 +290,90 @@ final class ExperienceViewModel {
         let direction = issue.direction == 0 ? 1 : issue.direction
         guard let request = sequencer.request(index: issue.index + direction) else { return }
         select(request, in: menu)
+    }
+
+    // MARK: Share (photo / 5-second clip → system share sheet)
+
+    func sharePhoto() {
+        guard canShare, let controller = sceneController, let dish = committedDish else { return }
+        let service = captureService(for: controller)
+        capture = .photo
+        shutterFeedback += 1
+        photoFlash += 1
+        Task { [weak self] in
+            do {
+                let image = try await service.capturePhoto()
+                guard let self, self.capture == .photo else { return }
+                self.presentShare(.photo(image), for: dish, icon: image)
+            } catch {
+                self?.finishCapture(message: "Couldn't take a photo. Try again.")
+            }
+        }
+    }
+
+    func shareClip() {
+        guard canShare, let controller = sceneController, let dish = committedDish else { return }
+        let service = captureService(for: controller)
+        let duration = Self.clipDuration
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("FoodAR-\(dish.id).mp4")
+        capture = .recording(secondsRemaining: duration)
+        shutterFeedback += 1
+        UIAccessibility.post(notification: .announcement, argument: "Recording a \(duration)-second clip")
+
+        let countdown = Task { [weak self] in
+            for remaining in stride(from: duration - 1, through: 0, by: -1) {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self, case .recording = self.capture else { return }
+                self.capture = remaining > 0 ? .recording(secondsRemaining: remaining) : .finishingClip
+            }
+        }
+        Task { [weak self] in
+            do {
+                let file = try await service.recordClip(duration: TimeInterval(duration), to: url)
+                countdown.cancel()
+                guard let self, self.isRecordingClip else { return }
+                self.shutterFeedback += 1
+                self.presentShare(.clip(file), for: dish, icon: Self.thumbnail(for: dish))
+            } catch ARCaptureError.cancelled {
+                countdown.cancel()
+                self?.finishCapture(message: nil)
+            } catch {
+                countdown.cancel()
+                self?.finishCapture(message: "Couldn't record a clip. Try again.")
+            }
+        }
+    }
+
+    private func captureService(for controller: ARSceneController) -> ARCaptureService {
+        if let captureService { return captureService }
+        let service = ARCaptureService(arView: controller.arView)
+        captureService = service
+        return service
+    }
+
+    private func presentShare(_ payload: SharePayload, for dish: Dish, icon: UIImage?) {
+        capture = .sharing
+        let title = menu.map { "\(dish.name) · \($0.name)" } ?? dish.name
+        SharePresenter.present(payload, title: title, icon: icon) { [weak self] in
+            self?.finishCapture(message: nil)
+        }
+    }
+
+    private func finishCapture(message: String?) {
+        capture = .idle
+        captureMessageTask?.cancel()
+        captureMessage = message
+        guard message != nil else { return }
+        captureMessageTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            self?.captureMessage = nil
+        }
+    }
+
+    private static func thumbnail(for dish: Dish) -> UIImage? {
+        dish.thumbnailAsset.flatMap { UIImage(named: $0) }
     }
 
     // MARK: Mode routing
@@ -305,6 +436,7 @@ final class ExperienceViewModel {
     }
 
     private func enterPreview(_ reason: MenuPreviewReason) {
+        captureService?.cancelRecording()
         sequencer.cancelPending()
         placementPrepTask?.cancel()
         prepared = nil
@@ -328,6 +460,7 @@ final class ExperienceViewModel {
         case .trackingChanged(let state):
             tracking = state
         case .placementLost:
+            captureService?.cancelRecording()
             sequencer.cancelPending()
             placement = .scanning
             pushReticlePoint()
@@ -340,7 +473,7 @@ final class ExperienceViewModel {
     // MARK: Selection transaction (latest wins; model + metadata commit together)
 
     private func step(_ delta: Int) {
-        guard let menu, let request = sequencer.requestStep(delta) else { return }
+        guard capture == .idle, let menu, let request = sequencer.requestStep(delta) else { return }
         hasSwiped = true
         dishIssue = nil
         missedSurface = false

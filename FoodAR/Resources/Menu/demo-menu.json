@@ -8,30 +8,48 @@
       "name": "Blueberry & Walnut Pancakes",
       "originalName": null,
       "category": "Brunch",
-      "description": "A tall stack of pancakes topped with fresh blueberries and chopped walnuts, served on a plate.",
+      "description": "A tall stack of fluffy buttermilk pancakes topped with fresh blueberries and toasted walnuts. Served with maple syrup.",
       "priceMinorUnits": 950,
       "modelFile": "pancakes.usdz",
       "thumbnailAsset": "pancakes",
       "targetWidthMeters": 0.29,
       "scaleIsVerified": false,
       "yawDegrees": 0,
-      "ingredients": null,
-      "allergens": null
+      "ingredients": [
+        "Buttermilk pancakes (wheat flour, buttermilk, free-range eggs, butter, sugar, baking powder)",
+        "Fresh blueberries",
+        "Toasted walnuts",
+        "Canadian maple syrup"
+      ],
+      "allergens": [
+        "Cereals containing gluten (wheat)",
+        "Milk",
+        "Eggs",
+        "Tree nuts (walnuts)"
+      ]
     },
     {
       "id": "cinnamon-bun",
       "name": "Cinnamon Bun",
-      "originalName": null,
+      "originalName": "Kanelbulle",
       "category": "Bakery",
-      "description": "A glazed, hand-twisted bun with swirls of cinnamon filling.",
+      "description": "A Swedish-style twisted bun with cinnamon, brown sugar and a hint of cardamom, finished with a light vanilla glaze.",
       "priceMinorUnits": 375,
       "modelFile": "cinnamon-bun.usdz",
       "thumbnailAsset": "cinnamon-bun",
       "targetWidthMeters": 0.095,
       "scaleIsVerified": false,
       "yawDegrees": 0,
-      "ingredients": null,
-      "allergens": null
+      "ingredients": [
+        "Enriched dough (wheat flour, whole milk, butter, sugar, egg, yeast, ground cardamom)",
+        "Cinnamon and brown-sugar butter filling",
+        "Vanilla glaze"
+      ],
+      "allergens": [
+        "Cereals containing gluten (wheat)",
+        "Milk",
+        "Eggs"
+      ]
     }
   ]
 }

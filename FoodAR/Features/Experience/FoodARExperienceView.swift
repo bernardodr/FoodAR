@@ -7,6 +7,7 @@ struct FoodARExperienceView: View {
     @State private var model = ExperienceViewModel()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var flashOpacity: Double = 0
 
     var body: some View {
         content
@@ -28,6 +29,7 @@ struct FoodARExperienceView: View {
             }
             .sensoryFeedback(.impact(weight: .light), trigger: model.placementFeedback)
             .sensoryFeedback(.selection, trigger: model.selectionFeedback)
+            .sensoryFeedback(.impact(weight: .medium), trigger: model.shutterFeedback)
             .preferredColorScheme(model.mode == .ar && model.loadState == .ready ? .dark : .light)
     }
 
@@ -74,16 +76,29 @@ struct FoodARExperienceView: View {
                 .ignoresSafeArea()
                 .onTapGesture { model.placeDish() }
                 .onHorizontalSwipe(onLeft: { model.showNext() }, onRight: { model.showPrevious() })
+                .allowsHitTesting(model.capture == .idle)
                 .accessibilityHidden(true)
 
             VStack(spacing: 12) {
-                RestaurantHeader(
-                    name: model.restaurantName,
-                    showsReposition: model.placement == .placed,
-                    onReposition: { model.reposition() }
-                )
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
+                if model.isRecordingClip {
+                    // Like Camera while recording: only the timer; the whole frame is visible.
+                    RecordingIndicator(secondsRemaining: model.recordingSecondsRemaining)
+                        .padding(.top, 4)
+                        .frame(minHeight: FoodARTheme.minTouchTarget)
+                        .transition(.opacity)
+                } else {
+                    RestaurantHeader(
+                        name: model.restaurantName,
+                        showsReposition: model.placement == .placed,
+                        onReposition: { model.reposition() },
+                        showsShare: model.showsShare,
+                        isShareEnabled: model.canShare,
+                        onSharePhoto: { model.sharePhoto() },
+                        onShareClip: { model.shareClip() }
+                    )
+                    .padding(.horizontal, 16)
+                    .padding(.top, 4)
+                }
 
                 Spacer(minLength: 0)
 
@@ -99,10 +114,30 @@ struct FoodARExperienceView: View {
 
                 Spacer(minLength: 0)
 
-                bottomControls(card: card)
-                    .layoutPriority(1)
+                if model.isRecordingClip {
+                    if let status = model.statusText {
+                        StatusPill(text: status, showsProgress: model.showsStatusProgress)
+                            .padding(.bottom, 24)
+                    }
+                } else {
+                    bottomControls(card: card)
+                        .layoutPriority(1)
+                }
             }
             .padding(.bottom, 8)
+            .animation(FoodARTheme.transition(reduceMotion: reduceMotion), value: model.isRecordingClip)
+
+            // Shutter flash for photos (skipped with Reduce Motion; the haptic still confirms).
+            Color.white
+                .ignoresSafeArea()
+                .opacity(flashOpacity)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        .onChange(of: model.photoFlash) { _, _ in
+            guard !reduceMotion else { return }
+            flashOpacity = 0.55
+            withAnimation(.easeOut(duration: 0.25)) { flashOpacity = 0 }
         }
     }
 
