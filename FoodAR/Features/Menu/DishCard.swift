@@ -13,7 +13,7 @@ struct DishCardModel: Equatable {
     var canGoNext: Bool { index < count - 1 }
 }
 
-/// Compact cream dish card: category + position, name + price, original name, description,
+/// Floating dish card (cream before iOS 26, Liquid Glass on iOS 26+): category + position, name + price, original name, description,
 /// honest size wording, "Ingredients & details", and bounded ‹ › navigation with page dots.
 ///
 /// Fills the width it is offered (the caller applies the ~14 pt side margins). Height is never fixed:
@@ -27,6 +27,7 @@ struct DishCard: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
     @ScaledMetric(relativeTo: .body) private var accessibilityScrollMinHeight: CGFloat = 220
 
     init(
@@ -42,23 +43,40 @@ struct DishCard: View {
     }
 
     var body: some View {
-        sizedContent
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: FoodARTheme.Radius.card, style: .continuous)
-                    .fill(FoodARTheme.cream.opacity(0.97))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: FoodARTheme.Radius.card, style: .continuous)
-                            .strokeBorder(Color.black.opacity(0.06), lineWidth: 0.5)
-                    }
-                    .shadow(color: .black.opacity(0.18), radius: 18, x: 0, y: 6)
-            }
+        surface
             .contentShape(RoundedRectangle(cornerRadius: FoodARTheme.Radius.card, style: .continuous))
-            // The cream surface is light in both appearances; system controls must render for light.
-            .environment(\.colorScheme, .light)
             .onHorizontalSwipe(onLeft: goNext, onRight: goPrevious)
             .animation(FoodARTheme.transition(reduceMotion: reduceMotion), value: model)
             .accessibilityElement(children: .contain)
+    }
+
+    // MARK: Surface
+
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: FoodARTheme.Radius.card, style: .continuous)
+    }
+
+    @ViewBuilder
+    private var surface: some View {
+        if #available(iOS 26, *) {
+            // Floating glass panel (like the Maps bottom sheet). Text uses adaptive system colours;
+            // over the camera (dark appearance) a light dark tint keeps it legible on bright tables.
+            sizedContent
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glassEffect(.regular.tint(colorScheme == .dark ? Color.black.opacity(0.22) : Color.clear),
+                             in: cardShape)
+        } else {
+            sizedContent
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    cardShape
+                        .fill(FoodARTheme.cream.opacity(0.97))
+                        .overlay { cardShape.strokeBorder(Color.black.opacity(0.06), lineWidth: 0.5) }
+                        .shadow(color: .black.opacity(0.18), radius: 18, x: 0, y: 6)
+                }
+                // The cream surface is light in both appearances; system controls must render for light.
+                .environment(\.colorScheme, .light)
+        }
     }
 
     // MARK: Layout
@@ -84,7 +102,7 @@ struct DishCard: View {
 
             Text(model.dish.description)
                 .foodARFont(.body)
-                .foregroundStyle(FoodARTheme.secondary)
+                .foregroundStyle(FoodARTheme.cardSecondaryText)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 6 : 3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, FoodARTheme.Spacing.small)
@@ -114,7 +132,7 @@ struct DishCard: View {
                 Text(original)
                     .italic()
                     .foodARFont(.body)
-                    .foregroundStyle(FoodARTheme.secondary)
+                    .foregroundStyle(FoodARTheme.cardSecondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
             }
@@ -137,7 +155,7 @@ struct DishCard: View {
             Text(model.dish.category)
                 .foodARFont(.metadata)
                 .textCase(.uppercase)
-                .foregroundStyle(FoodARTheme.secondary)
+                .foregroundStyle(FoodARTheme.cardSecondaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: FoodARTheme.Spacing.small)
@@ -145,14 +163,14 @@ struct DishCard: View {
             if model.isLoading {
                 ProgressView()
                     .controlSize(.small)
-                    .tint(FoodARTheme.secondary)
+                    .tint(FoodARTheme.cardSecondaryText)
                     .transition(.opacity)
             }
 
             if model.count > 1 {
                 Text(verbatim: positionText)
                     .foodARFont(.metadata)
-                    .foregroundStyle(FoodARTheme.secondary)
+                    .foregroundStyle(FoodARTheme.cardSecondaryText)
                     .fixedSize()
             }
         }
@@ -165,12 +183,12 @@ struct DishCard: View {
         return layout {
             Text(model.dish.name)
                 .foodARFont(.title)
-                .foregroundStyle(FoodARTheme.charcoal)
+                .foregroundStyle(FoodARTheme.cardPrimaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(model.priceText)
                 .foodARFont(.price)
-                .foregroundStyle(FoodARTheme.forest)
+                .foregroundStyle(FoodARTheme.accent)
                 .fixedSize()
         }
     }
@@ -199,7 +217,7 @@ struct DishCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foodARFont(.caption)
-        .foregroundStyle(FoodARTheme.secondary)
+        .foregroundStyle(FoodARTheme.cardSecondaryText)
         // Already spoken as part of the dish summary element.
         .accessibilityHidden(true)
     }
@@ -214,7 +232,7 @@ struct DishCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .foodARFont(.caption)
-            .foregroundStyle(FoodARTheme.forest)
+            .foregroundStyle(FoodARTheme.accent)
             .frame(minHeight: FoodARTheme.minTouchTarget)
             .contentShape(Rectangle())
         }
@@ -241,7 +259,7 @@ struct DishCard: View {
                 if model.showsSwipeHint {
                     Text("Swipe to explore")
                         .foodARFont(.caption)
-                        .foregroundStyle(FoodARTheme.secondary)
+                        .foregroundStyle(FoodARTheme.cardSecondaryText)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .transition(.opacity)

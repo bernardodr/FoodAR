@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// FoodAR design tokens (CLAUDE.md §4). Owned by worker B.
 ///
@@ -25,6 +26,31 @@ enum FoodARTheme {
     static let overlayTint = Color.black.opacity(0.5)
     /// Stronger tint used when Reduce Transparency or Increase Contrast is on.
     static let overlayTintOpaque = Color.black.opacity(0.82)
+
+    // MARK: Liquid Glass (iOS 26+)
+
+    /// Liquid Glass styling for the floating control layer over the camera. iOS 18–25 keep the
+    /// cream card + dark translucent overlays. Glass is reserved for controls and the floating
+    /// dish card; content surfaces (details sheet, menu preview page) stay cream.
+    static var usesGlass: Bool {
+        if #available(iOS 26, *) { return true }
+        return false
+    }
+
+    /// Subtle dark tint for overlay glass so white symbols and text stay legible on any table.
+    static let overlayGlassTint = Color.black.opacity(0.28)
+
+    /// Brand accent that stays legible in both appearances: Forest on light surfaces,
+    /// a light sage derived from Forest on dark glass.
+    static let accent = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xB2 / 255, green: 0xCF / 255, blue: 0xAA / 255, alpha: 1)
+            : UIColor(red: 0x34 / 255, green: 0x4B / 255, blue: 0x38 / 255, alpha: 1)
+    })
+
+    /// Dish-card text: explicit charcoal/secondary on cream; adaptive system colours on glass.
+    static var cardPrimaryText: Color { usesGlass ? .primary : charcoal }
+    static var cardSecondaryText: Color { usesGlass ? .secondary : secondary }
 
     // MARK: Spacing (8 / 12 / 16 / 24)
 

@@ -87,14 +87,11 @@ struct FoodARExperienceView: View {
                         .frame(minHeight: FoodARTheme.minTouchTarget)
                         .transition(.opacity)
                 } else {
+                    // Actions live in the thumb zone (PlacedActionBar); the header stays quiet.
                     RestaurantHeader(
                         name: model.restaurantName,
-                        showsReposition: model.placement == .placed,
-                        onReposition: { model.reposition() },
-                        showsShare: model.showsShare,
-                        isShareEnabled: model.canShare,
-                        onSharePhoto: { model.sharePhoto() },
-                        onShareClip: { model.shareClip() }
+                        showsReposition: false,
+                        onReposition: { model.reposition() }
                     )
                     .padding(.horizontal, 16)
                     .padding(.top, 4)
@@ -173,6 +170,14 @@ struct FoodARExperienceView: View {
                     isEnabled: model.placement == .ready && !model.isPlacing,
                     action: { model.placeDish() }
                 )
+            } else {
+                PlacedActionBar(
+                    isShareEnabled: model.canShare,
+                    onReposition: { model.reposition() },
+                    onSharePhoto: { model.sharePhoto() },
+                    onShareClip: { model.shareClip() }
+                )
+                .transition(.opacity)
             }
 
             DishCard(

@@ -61,6 +61,20 @@ private struct CameraOverlayBackingModifier<S: InsettableShape>: ViewModifier {
     @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
+        if #available(iOS 26, *) {
+            // Liquid Glass. The system already strengthens glass for Reduce Transparency /
+            // Increase Contrast; the dark tint keeps white content legible on bright tables.
+            content
+                .foregroundStyle(FoodARTheme.white)
+                .tint(FoodARTheme.white)
+                .environment(\.colorScheme, .dark)
+                .glassEffect(.regular.tint(FoodARTheme.overlayGlassTint), in: shape)
+        } else {
+            classicBody(content: content)
+        }
+    }
+
+    private func classicBody(content: Content) -> some View {
         let opaque = reduceTransparency || contrast == .increased
         return content
             .foregroundStyle(FoodARTheme.white)
@@ -95,11 +109,21 @@ private struct OverlayIconButtonBody: View {
     @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = FoodARTheme.minTouchTarget
 
     var body: some View {
-        configuration.label
+        let size = max(diameter, FoodARTheme.minTouchTarget)
+        let label = configuration.label
             .font(.system(size: 17, weight: .semibold))
             .imageScale(.large)
-            .frame(width: max(diameter, FoodARTheme.minTouchTarget), height: max(diameter, FoodARTheme.minTouchTarget))
-            .cameraOverlayBacking(Circle())
+            .frame(width: size, height: size)
+        Group {
+            if #available(iOS 26, *) {
+                label
+                    .foregroundStyle(FoodARTheme.white)
+                    .environment(\.colorScheme, .dark)
+                    .glassEffect(.regular.tint(FoodARTheme.overlayGlassTint).interactive(), in: Circle())
+            } else {
+                label.cameraOverlayBacking(Circle())
+            }
+        }
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.94 : 1)
             .contentShape(Circle())
@@ -123,11 +147,11 @@ private struct CardArrowButtonBody: View {
         let size = max(diameter, FoodARTheme.minTouchTarget)
         configuration.label
             .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(isEnabled ? FoodARTheme.forest : FoodARTheme.secondary.opacity(0.45))
+            .foregroundStyle(isEnabled ? FoodARTheme.accent : FoodARTheme.cardSecondaryText.opacity(0.45))
             .frame(width: size, height: size)
             .background {
-                Circle().fill(isEnabled ? FoodARTheme.forest.opacity(configuration.isPressed ? 0.18 : 0.09)
-                                        : FoodARTheme.secondary.opacity(0.06))
+                Circle().fill(isEnabled ? FoodARTheme.accent.opacity(configuration.isPressed ? 0.22 : 0.12)
+                                        : FoodARTheme.cardSecondaryText.opacity(0.08))
             }
             .contentShape(Circle())
     }
@@ -154,7 +178,18 @@ private struct PrimaryCapsuleButtonBody: View {
             .frame(minWidth: FoodARTheme.minTouchTarget, minHeight: FoodARTheme.minTouchTarget)
 
         Group {
-            if isEnabled {
+            if #available(iOS 26, *) {
+                if isEnabled {
+                    label
+                        .foregroundStyle(FoodARTheme.white)
+                        .glassEffect(.regular.tint(FoodARTheme.forest.opacity(0.9)).interactive(),
+                                     in: Capsule(style: .continuous))
+                } else {
+                    label
+                        .opacity(0.7)
+                        .cameraOverlayCapsule()
+                }
+            } else if isEnabled {
                 label
                     .foregroundStyle(FoodARTheme.cream)
                     .background {
@@ -169,6 +204,43 @@ private struct PrimaryCapsuleButtonBody: View {
                     .cameraOverlayCapsule()
             }
         }
+        .contentShape(Capsule(style: .continuous))
+        .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+/// Labelled capsule for secondary actions over the camera ("Reposition"). Glass on iOS 26+.
+struct OverlayCapsuleButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        OverlayCapsuleButtonBody(configuration: configuration)
+    }
+}
+
+private struct OverlayCapsuleButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let label = configuration.label
+            .foodARFont(.button)
+            .labelStyle(.titleAndIcon)
+            .padding(.horizontal, 18)
+            .padding(.vertical, FoodARTheme.Spacing.medium)
+            .frame(minWidth: FoodARTheme.minTouchTarget, minHeight: 50)
+        Group {
+            if #available(iOS 26, *) {
+                label
+                    .foregroundStyle(FoodARTheme.white)
+                    .environment(\.colorScheme, .dark)
+                    .glassEffect(.regular.tint(FoodARTheme.overlayGlassTint).interactive(),
+                                 in: Capsule(style: .continuous))
+            } else {
+                label.cameraOverlayCapsule()
+            }
+        }
+        .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.45)
         .contentShape(Capsule(style: .continuous))
         .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: configuration.isPressed)
@@ -207,7 +279,7 @@ struct PageDots: View {
         HStack(spacing: 6) {
             ForEach(0..<max(count, 0), id: \.self) { position in
                 Circle()
-                    .fill(position == index ? FoodARTheme.forest : FoodARTheme.oat.opacity(0.55))
+                    .fill(position == index ? FoodARTheme.accent : FoodARTheme.cardSecondaryText.opacity(0.35))
                     .frame(width: position == index ? 7 : 6, height: position == index ? 7 : 6)
             }
         }

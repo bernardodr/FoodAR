@@ -1,7 +1,64 @@
 import SwiftUI
 
-/// Share button for the camera header. A native menu offers the two captures, like Camera's
-/// photo/video choice; the system share sheet follows. Same circular overlay style as Reposition.
+/// Actions available once a dish is on the table, placed just above the dish card so they sit in
+/// the thumb zone (HIG: primary actions within easy reach, labelled rather than icon-only).
+/// Liquid Glass on iOS 26+, grouped in one `GlassEffectContainer` so the shapes blend.
+struct PlacedActionBar: View {
+    private let isShareEnabled: Bool
+    private let onReposition: () -> Void
+    private let onSharePhoto: () -> Void
+    private let onShareClip: () -> Void
+
+    init(isShareEnabled: Bool,
+         onReposition: @escaping () -> Void,
+         onSharePhoto: @escaping () -> Void,
+         onShareClip: @escaping () -> Void) {
+        self.isShareEnabled = isShareEnabled
+        self.onReposition = onReposition
+        self.onSharePhoto = onSharePhoto
+        self.onShareClip = onShareClip
+    }
+
+    var body: some View {
+        if #available(iOS 26, *) {
+            GlassEffectContainer(spacing: FoodARTheme.Spacing.medium) { layout }
+        } else {
+            layout
+        }
+    }
+
+    /// Side by side normally; stacked at very large text sizes so nothing truncates.
+    private var layout: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: FoodARTheme.Spacing.medium) {
+                repositionButton
+                Spacer(minLength: FoodARTheme.Spacing.small)
+                shareMenu
+            }
+            VStack(alignment: .trailing, spacing: FoodARTheme.Spacing.small) {
+                shareMenu
+                repositionButton
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    private var repositionButton: some View {
+        Button(action: onReposition) {
+            Label("Reposition", systemImage: "scope")
+        }
+        .buttonStyle(OverlayCapsuleButtonStyle())
+        .accessibilityLabel("Reposition dish")
+        .accessibilityHint("Clears the placement so you can place the dish again.")
+    }
+
+    private var shareMenu: some View {
+        ShareCaptureMenu(isEnabled: isShareEnabled, onSharePhoto: onSharePhoto, onShareClip: onShareClip)
+    }
+}
+
+/// "Share" — a native menu offering the two captures (like Camera's photo/video choice), followed
+/// by the system share sheet. Prominent Forest glass capsule with a text label.
 struct ShareCaptureMenu: View {
     private let isEnabled: Bool
     private let onSharePhoto: () -> Void
@@ -22,10 +79,12 @@ struct ShareCaptureMenu: View {
                 Label("Share 5-Second Clip", systemImage: "video")
             }
         } label: {
-            Image(systemName: "square.and.arrow.up")
+            Label("Share", systemImage: "square.and.arrow.up")
+                .labelStyle(.titleAndIcon)
+                .frame(minHeight: 26)
         }
         .menuStyle(.button)
-        .buttonStyle(OverlayIconButtonStyle())
+        .buttonStyle(PrimaryCapsuleButtonStyle())
         .disabled(!isEnabled)
         .accessibilityLabel("Share")
         .accessibilityHint("Share a photo or a 5-second clip of the dish on your table.")
