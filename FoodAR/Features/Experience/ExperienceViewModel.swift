@@ -339,6 +339,7 @@ final class ExperienceViewModel {
                 countdown.cancel()
                 self?.finishCapture(message: nil)
             } catch {
+                print("FoodAR clip: recording failed: \(error)")
                 countdown.cancel()
                 self?.finishCapture(message: "Couldn't record a clip. Try again.")
             }

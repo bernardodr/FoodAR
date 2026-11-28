@@ -93,7 +93,8 @@ private final class ClipWriter: @unchecked Sendable {
     private var lastFrameTime: TimeInterval = -.infinity
     private var width = 0
     private var height = 0
-    private var pixelFormat: MTLPixelFormat = .bgra8Unorm
+    private var encodeSRGB: UInt32 = 0
+    private var converter: MTLComputePipelineState?
     private var textureCache: CVMetalTextureCache?
     private var writer: AVAssetWriter?
     private var input: AVAssetWriterInput?
@@ -124,11 +125,12 @@ private final class ClipWriter: @unchecked Sendable {
 
     /// Called by RealityKit on its render thread for every frame while recording is active.
     func process(_ context: ARView.PostProcessContext) {
-        guard let blit = context.commandBuffer.makeBlitCommandEncoder() else { return }
         // Pass the frame through unchanged — the user keeps seeing the normal AR view.
-        blit.copy(from: context.sourceColorTexture, to: context.targetColorTexture)
-        encodeFrameIfNeeded(context, blit: blit)
-        blit.endEncoding()
+        if let blit = context.commandBuffer.makeBlitCommandEncoder() {
+            blit.copy(from: context.sourceColorTexture, to: context.targetColorTexture)
+            blit.endEncoding()
+        }
+        encodeFrameIfNeeded(context)
     }
 
     func cancel() {
@@ -149,7 +151,7 @@ private final class ClipWriter: @unchecked Sendable {
 
     // MARK: Render thread
 
-    private func encodeFrameIfNeeded(_ context: ARView.PostProcessContext, blit: MTLBlitCommandEncoder) {
+    private func encodeFrameIfNeeded(_ context: ARView.PostProcessContext) {
         lock.lock()
         defer { lock.unlock() }
         guard state == .waiting || state == .recording else { return }
@@ -163,6 +165,7 @@ private final class ClipWriter: @unchecked Sendable {
                                 height: source.height & ~1,
                                 format: source.pixelFormat)
             } catch {
+                print("FoodAR clip: setup failed (\(error)); source format \(source.pixelFormat.rawValue), \(source.width)x\(source.height)")
                 state = .done
                 let failure = error
                 queue.async { self.complete(.failure(failure)) }
@@ -181,21 +184,28 @@ private final class ClipWriter: @unchecked Sendable {
         }
         guard elapsed - lastFrameTime >= frameInterval * 0.9,
               let adaptor, let input, input.isReadyForMoreMediaData,
-              let pool = adaptor.pixelBufferPool, let textureCache else { return }
+              let pool = adaptor.pixelBufferPool, let textureCache, let converter else { return }
 
         var pixelBuffer: CVPixelBuffer?
         guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pixelBuffer) == kCVReturnSuccess,
               let pixelBuffer else { return }
         var cvTexture: CVMetalTexture?
-        guard CVMetalTextureCacheCreateTextureFromImage(nil, textureCache, pixelBuffer, nil,
-                                                        pixelFormat, width, height, 0, &cvTexture) == kCVReturnSuccess,
-              let cvTexture, let destination = CVMetalTextureGetTexture(cvTexture) else { return }
+        let textureAttributes = [
+            kCVMetalTextureUsage as String: NSNumber(value: MTLTextureUsage([.shaderRead, .shaderWrite]).rawValue),
+        ] as CFDictionary
+        guard CVMetalTextureCacheCreateTextureFromImage(nil, textureCache, pixelBuffer, textureAttributes,
+                                                        .bgra8Unorm, width, height, 0, &cvTexture) == kCVReturnSuccess,
+              let cvTexture, let destination = CVMetalTextureGetTexture(cvTexture),
+              let encoder = context.commandBuffer.makeComputeCommandEncoder() else { return }
 
-        blit.copy(from: source, sourceSlice: 0, sourceLevel: 0,
-                  sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
-                  sourceSize: MTLSize(width: width, height: height, depth: 1),
-                  to: destination, destinationSlice: 0, destinationLevel: 0,
-                  destinationOrigin: MTLOrigin(x: 0, y: 0, z: 0))
+        var srgbFlag = encodeSRGB
+        encoder.setComputePipelineState(converter)
+        encoder.setTexture(source, index: 0)
+        encoder.setTexture(destination, index: 1)
+        encoder.setBytes(&srgbFlag, length: MemoryLayout<UInt32>.stride, index: 0)
+        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1),
+                                threadsPerThreadgroup: MTLSize(width: 16, height: 16, depth: 1))
+        encoder.endEncoding()
         lastFrameTime = elapsed
 
         let presentationTime = CMTime(seconds: elapsed, preferredTimescale: 600)
@@ -210,9 +220,14 @@ private final class ClipWriter: @unchecked Sendable {
 
     /// Caller holds `lock`.
     private func setUpWriter(device: MTLDevice, width: Int, height: Int, format: MTLPixelFormat) throws {
-        guard width > 0, height > 0, format == .bgra8Unorm || format == .bgra8Unorm_srgb else {
-            throw ARCaptureError.unsupportedFormat
+        guard width > 0, height > 0 else { throw ARCaptureError.unsupportedFormat }
+        // Compiled at runtime from source (no .metal file, so no separate Metal toolchain needed).
+        let library = try device.makeLibrary(source: Self.converterSource, options: nil)
+        guard let function = library.makeFunction(name: "foodarCopyFrameToBGRA") else {
+            throw ARCaptureError.recordingFailed("The frame converter shader is missing.")
         }
+        let converter = try device.makeComputePipelineState(function: function)
+        print("FoodAR clip: recording \(width)x\(height) from pixel format \(format.rawValue)")
         var cache: CVMetalTextureCache?
         guard CVMetalTextureCacheCreate(nil, nil, device, nil, &cache) == kCVReturnSuccess, let cache else {
             throw ARCaptureError.recordingFailed("Couldn't create a texture cache.")
@@ -250,11 +265,48 @@ private final class ClipWriter: @unchecked Sendable {
 
         self.width = width
         self.height = height
-        self.pixelFormat = format
+        self.encodeSRGB = Self.readsLinear(format) ? 1 : 0
+        self.converter = converter
         self.textureCache = cache
         self.writer = writer
         self.input = input
         self.adaptor = adaptor
+    }
+
+    /// Copies one AR frame into an 8-bit BGRA video frame, whatever the AR view's render format
+    /// (8-bit, 10-bit extended range or 16-bit float). Pixel-for-pixel, so orientation is preserved.
+    /// `encodeSRGB` is 1 when `read` returns linear values, which are re-encoded with the sRGB curve;
+    /// extended-range values are clamped to SDR.
+    private static let converterSource = """
+    #include <metal_stdlib>
+    using namespace metal;
+
+    kernel void foodarCopyFrameToBGRA(texture2d<float, access::read> source [[texture(0)]],
+                                      texture2d<float, access::write> destination [[texture(1)]],
+                                      constant uint &encodeSRGB [[buffer(0)]],
+                                      uint2 gid [[thread_position_in_grid]]) {
+        if (gid.x >= destination.get_width() || gid.y >= destination.get_height()) {
+            return;
+        }
+        float3 color = saturate(source.read(gid).rgb);
+        if (encodeSRGB != 0) {
+            float3 low = color * 12.92;
+            float3 high = 1.055 * pow(color, float3(1.0 / 2.4)) - 0.055;
+            color = select(high, low, color <= 0.0031308);
+        }
+        destination.write(float4(color, 1.0), gid);
+    }
+    """
+
+    /// True when `texture.read` returns linear values for this format (sRGB-encoded or float storage).
+    private static func readsLinear(_ format: MTLPixelFormat) -> Bool {
+        switch format {
+        case .bgra8Unorm_srgb, .rgba8Unorm_srgb, .bgr10_xr_srgb, .bgra10_xr_srgb,
+             .rgba16Float, .rgba32Float, .rg11b10Float, .rgb9e5Float:
+            return true
+        default:
+            return false
+        }
     }
 
     // MARK: Writer queue
