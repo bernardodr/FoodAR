@@ -28,7 +28,7 @@ The project uses a **synchronized folder**: every file under `FoodAR/` is automa
 
 | Area | Implementation |
 |---|---|
-| Launch | Opens straight into "Maple & Crumb". Asks only for camera access. |
+| Launch | Opens straight into "Lilla Fika". Asks only for camera access. |
 | AR | One `ARView` and world-tracking session, horizontal planes. A centred reticle raycasts about 10×/s (existing plane first, estimated plane only when tracking is normal). Tap or **Tap to place** creates one world anchor. |
 | TrueScale | Each model is uniformly scaled so its largest horizontal footprint equals `targetWidthMeters`, centred, with its bottom at table height. No pinch-to-resize. Sizes are labelled **Illustrative** unless `scaleIsVerified`. |
 | Browsing | Swipe the card or the camera view, or use ‹ › arrows. The latest selection wins: the old dish and its label stay until the new model is ready, then both swap together on the same anchor. |

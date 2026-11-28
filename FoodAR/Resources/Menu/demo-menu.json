@@ -1,12 +1,12 @@
 {
   "id": "demo-restaurant",
-  "name": "Maple & Crumb",
+  "name": "Lilla Fika",
   "currencyCode": "GBP",
   "dishes": [
     {
       "id": "pancakes",
       "name": "Blueberry & Walnut Pancakes",
-      "originalName": null,
+      "originalName": "Amerikanska pannkakor med blåbär & valnötter",
       "category": "Brunch",
       "description": "A tall stack of fluffy buttermilk pancakes topped with fresh blueberries and toasted walnuts. Served with maple syrup.",
       "priceMinorUnits": 950,
