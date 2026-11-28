@@ -11,6 +11,8 @@ enum MenuCopy {
     static let ingredientsNotProvided = "Ingredients not provided."
     /// Explains an unverified (illustrative) serving size.
     static let illustrativeSizeNote = "Shown at an illustrative size, not a measured restaurant portion."
+    /// Shown under demo ratings so they are never mistaken for real reviews.
+    static let sampleRatingsNote = "Sample ratings for this demo, not real diner reviews."
     /// Explains a verified serving size.
     static let verifiedSizeNote = "Size provided by the restaurant."
 

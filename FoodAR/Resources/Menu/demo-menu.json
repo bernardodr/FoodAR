@@ -26,7 +26,12 @@
         "Milk",
         "Eggs",
         "Tree nuts (walnuts)"
-      ]
+      ],
+      "rating": {
+        "average": 4.7,
+        "count": 1284,
+        "source": "sample"
+      }
     },
     {
       "id": "cinnamon-bun",
@@ -49,7 +54,12 @@
         "Cereals containing gluten (wheat)",
         "Milk",
         "Eggs"
-      ]
+      ],
+      "rating": {
+        "average": 4.9,
+        "count": 2113,
+        "source": "sample"
+      }
     },
     {
       "id": "hackathon-bagel",
@@ -74,7 +84,12 @@
         "Cereals containing gluten (wheat)",
         "Mustard",
         "Eggs (mayonnaise)"
-      ]
+      ],
+      "rating": {
+        "average": 4.2,
+        "count": 404,
+        "source": "sample"
+      }
     }
   ]
 }

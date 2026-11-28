@@ -117,6 +117,9 @@ struct MenuRepository {
             if let allergens = dish.allergens, allergens.contains(where: isBlank) {
                 issues.append("\(label): allergens contains an empty entry.")
             }
+            if let rating = dish.rating, !rating.isValid {
+                issues.append("\(label): rating must be 0–5 stars with a non-negative count and a source.")
+            }
         }
         return issues
     }

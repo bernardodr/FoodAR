@@ -49,6 +49,7 @@ FoodAR is a **native iPhone app**: Swift, SwiftUI, RealityKit and ARKit, with no
 - **Original menu names:** each dish shows its English name plus its name as printed on the local menu, for example *Kanelbulle*.
 - **Ingredients & details sheet:** ingredients and allergens, always followed by "confirm with staff" wording. The app never implies a dish is allergen-free.
 - **Share Photo:** captures the clean AR scene. **Share [Restaurant] · App Clip link** shares the restaurant's link.
+- **Ratings (sample data):** every dish card shows stars out of 5 with a review count (pancakes ★ 4.7 · 1,284, kanelbulle ★ 4.9 · 2,113, bagel ★ 4.2 · 404). **These numbers are invented for the demo.** The app's details sheet says "Sample ratings for this demo, not real diner reviews." Never call them Google reviews or real reviews, never show them as evidence on a slide, and never quote them as traction. The *feature* (social proof that helps with decision paralysis) is real; the numbers are placeholders.
 - **Reposition:** a button for re-placing the dish, plus calm guidance such as "Finding your table…", "Tap to place" and "Move your phone slowly".
 - **Fallback:** a "Menu preview" with dish renders if camera access is off or the device can't do AR.
 
@@ -218,6 +219,7 @@ Demo principles: let the AR do the talking. The presenter's eyes stay on the pho
 - **AR doesn't find the table within about 4 s:** say "Let me show you one I recorded earlier, on this table, today" and jump to hidden slide B (V1). Narrate it with the same script.
 - **Mirroring fails:** hold the phone up to the judges, keep the same script, then go to slide 3.
 - **Dish loads slowly:** keep talking ("finding the table…"). The card already shows the dish name.
+- **If a judge asks about the star ratings:** "Those are sample numbers for the demo; in a restaurant they'd come from its own diners."
 - **Never** scan the QR on stage or invite judges to scan it. It points at a placeholder domain, and the App Clip isn't signed yet.
 
 ---

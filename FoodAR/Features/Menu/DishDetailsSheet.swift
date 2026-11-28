@@ -28,6 +28,9 @@ struct DishDetailsSheet: View {
                     .foregroundStyle(FoodARTheme.charcoal)
                     .fixedSize(horizontal: false, vertical: true)
 
+                if let rating = dish.rating {
+                    ratingSection(rating)
+                }
                 ingredientsSection
                 allergensSection
                 sizeSection
@@ -114,6 +117,27 @@ struct DishDetailsSheet: View {
                 Text(MenuCopy.allergensNotProvided)
                     .foodARFont(.body)
                     .foregroundStyle(FoodARTheme.charcoal)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func ratingSection(_ rating: DishRating) -> some View {
+        DetailSection(title: "Ratings") {
+            HStack(alignment: .firstTextBaseline, spacing: FoodARTheme.Spacing.small) {
+                RatingStars(value: rating.average)
+                    .font(.body.weight(.semibold))
+                Text("\(rating.averageText()) out of 5 · \(rating.countText()) reviews")
+                    .foodARFont(.body)
+                    .foregroundStyle(FoodARTheme.charcoal)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(rating.spokenDescription.prefix(1).uppercased() + rating.spokenDescription.dropFirst())
+            if rating.isSample {
+                Text(MenuCopy.sampleRatingsNote)
+                    .foodARFont(.caption)
+                    .foregroundStyle(FoodARTheme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

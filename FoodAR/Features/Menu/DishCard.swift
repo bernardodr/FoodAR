@@ -128,6 +128,10 @@ struct DishCard: View {
             metadataRow
             titleRow
                 .padding(.top, 6)
+            if let rating = model.dish.rating {
+                DishRatingRow(rating: rating)
+                    .padding(.top, 4)
+            }
             if let original = model.dish.displayOriginalName {
                 Text(original)
                     .italic()
@@ -309,6 +313,9 @@ struct DishCard: View {
         var parts: [String] = []
         if model.count > 1 {
             parts.append(positionText)
+        }
+        if let rating = model.dish.rating {
+            parts.append(rating.spokenDescription)
         }
         parts.append(MenuCopy.spoken(model.sizeText))
         parts.append(model.dish.category)

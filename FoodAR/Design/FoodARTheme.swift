@@ -48,6 +48,13 @@ enum FoodARTheme {
             : UIColor(red: 0x34 / 255, green: 0x4B / 255, blue: 0x38 / 255, alpha: 1)
     })
 
+    /// Rating stars: deep amber on light surfaces (≥3:1 on cream), warm gold on dark glass.
+    static let ratingGold = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xF2 / 255, green: 0xC4 / 255, blue: 0x6D / 255, alpha: 1)
+            : UIColor(red: 0x9A / 255, green: 0x64 / 255, blue: 0x12 / 255, alpha: 1)
+    })
+
     /// Dish-card text: explicit charcoal/secondary on cream; adaptive system colours on glass.
     static var cardPrimaryText: Color { usesGlass ? .primary : charcoal }
     static var cardSecondaryText: Color { usesGlass ? .secondary : secondary }

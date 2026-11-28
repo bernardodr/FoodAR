@@ -29,6 +29,8 @@ struct Dish: Codable, Equatable, Hashable, Identifiable, Sendable {
     let ingredients: [String]?
     /// nil = not provided by the restaurant. Never treat nil or [] as "allergen-free".
     let allergens: [String]?
+    /// Stars out of 5 + review count. Optional; demo data is marked `source: "sample"`.
+    var rating: DishRating? = nil
 }
 
 // MARK: - Presentation helpers (Foundation-only; checked on macOS)
