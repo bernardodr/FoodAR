@@ -37,6 +37,19 @@ final class ARSceneController {
     private var anchor: AnchorEntity?
     private var dish: Entity?
 
+    // Multiplayer (experimental): collaborative session + other diners' dishes.
+    /// Set before `startSession()`; shares this phone's map and dish anchor with nearby peers.
+    var collaborationEnabled = false
+    var onCollaborationData: ((ARSession.CollaborationData) -> Void)?
+    let remoteDiners: RemoteDiners
+    /// Shared ARAnchor at this phone's dish position (synced to peers by the collaborative session).
+    private var sharedAnchor: ARAnchor?
+    var sessionIdentifier: UUID { arView.session.identifier }
+
+    func receiveCollaborationData(_ data: ARSession.CollaborationData) {
+        arView.session.update(with: data)
+    }
+
     // Session state
     private var isRunning = false
     private var hasRunOnce = false
@@ -72,7 +85,9 @@ final class ARSceneController {
 
     init(modelRepository: ModelRepository) {
         self.modelRepository = modelRepository
-        arView = ARView(frame: .zero, cameraMode: .ar, automaticallyConfigureSession: false)
+        let view = ARView(frame: .zero, cameraMode: .ar, automaticallyConfigureSession: false)
+        arView = view
+        remoteDiners = RemoteDiners(arView: view, modelRepository: modelRepository)
         sessionDelegate.controller = self
         arView.session.delegate = sessionDelegate
         updateSubscription = AnyCancellable(
@@ -90,11 +105,13 @@ final class ARSceneController {
         let configuration = ARWorldTrackingConfiguration()
         configuration.planeDetection = [.horizontal]
         configuration.environmentTexturing = .automatic
+        configuration.isCollaborationEnabled = collaborationEnabled
         // Deliberately no scene reconstruction, frame semantics or occlusion.
 
         var options: ARSession.RunOptions = []
         if !hasRunOnce || needsReset {
             if needsReset { removePlacement() }
+            remoteDiners.removeAll()
             options = [.resetTracking, .removeExistingAnchors]
         }
         arView.session.run(configuration, options: options)
@@ -140,13 +157,19 @@ final class ARSceneController {
         // Never accumulate anchors: drop any previous placement first.
         removePlacement()
 
-        let newAnchor = AnchorEntity(world: placementTransform(for: hit))
+        let transform = placementTransform(for: hit)
+        let newAnchor = AnchorEntity(world: transform)
         newAnchor.name = "dishAnchor"
         contentRoot.transform = .identity
         newAnchor.addChild(contentRoot)
         attachDish(entity, animated: false)
         arView.scene.addAnchor(newAnchor)
         anchor = newAnchor
+        if collaborationEnabled {
+            let shared = ARAnchor(name: RemoteDiners.sharedAnchorName, transform: transform)
+            arView.session.add(anchor: shared)
+            sharedAnchor = shared
+        }
 
         consecutiveMisses = 0
         setPlacementState(.placed)
@@ -206,6 +229,10 @@ final class ARSceneController {
             arView.scene.removeAnchor(anchor)
         }
         anchor = nil
+        if let sharedAnchor {
+            arView.session.remove(anchor: sharedAnchor)
+            self.sharedAnchor = nil
+        }
         needsRecovery = false
         recoveryElapsed = nil
     }
@@ -396,6 +423,30 @@ private final class SessionDelegateProxy: NSObject, ARSessionDelegate {
         // Try to restore the previous world map so the anchored dish lands back in place;
         // the controller hides it until tracking is normal and gives up after a timeout.
         true
+    }
+
+    func session(_ session: ARSession, didOutputCollaborationData data: ARSession.CollaborationData) {
+        deliver { $0.onCollaborationData?(data) }
+    }
+
+    func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
+        let remote = remoteDishAnchors(anchors, in: session)
+        guard !remote.isEmpty else { return }
+        deliver { controller in remote.forEach { controller.remoteDiners.anchorAdded($0) } }
+    }
+
+    func session(_ session: ARSession, didRemove anchors: [ARAnchor]) {
+        let remote = remoteDishAnchors(anchors, in: session)
+        guard !remote.isEmpty else { return }
+        deliver { controller in remote.forEach { controller.remoteDiners.anchorRemoved($0) } }
+    }
+
+    /// Dish anchors shared by other phones (not this session's own).
+    private func remoteDishAnchors(_ anchors: [ARAnchor], in session: ARSession) -> [ARAnchor] {
+        anchors.filter {
+            $0.name == RemoteDiners.sharedAnchorName
+                && $0.sessionIdentifier != nil && $0.sessionIdentifier != session.identifier
+        }
     }
 
     func session(_ session: ARSession, didFailWithError error: Error) {

@@ -309,6 +309,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = FoodAR;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FoodAR uses your camera to show dishes at their serving size on your table.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "FoodAR saves the photos and clips you choose to your library.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "FoodAR finds friends at your table so you can see each other's dishes.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -340,6 +341,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = FoodAR;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FoodAR uses your camera to show dishes at their serving size on your table.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "FoodAR saves the photos and clips you choose to your library.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "FoodAR finds friends at your table so you can see each other's dishes.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -372,6 +374,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = FoodAR;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FoodAR uses your camera to show dishes at their serving size on your table.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "FoodAR saves the photos and clips you choose to your library.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "FoodAR finds friends at your table so you can see each other's dishes.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -405,6 +408,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = FoodAR;
 				INFOPLIST_KEY_NSCameraUsageDescription = "FoodAR uses your camera to show dishes at their serving size on your table.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "FoodAR saves the photos and clips you choose to your library.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "FoodAR finds friends at your table so you can see each other's dishes.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

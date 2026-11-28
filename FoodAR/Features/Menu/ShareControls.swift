@@ -142,3 +142,28 @@ struct RecordingIndicator: View {
         .accessibilityLabel("Recording, \(max(0, secondsRemaining)) seconds left")
     }
 }
+
+/// Who else is at the table (multiplayer, experimental). Quiet glass pill in the header.
+struct TablePresencePill: View {
+    private let names: [String]
+
+    init(names: [String]) {
+        self.names = names
+    }
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "person.2.fill")
+                .imageScale(.small)
+            Text(names.count == 1 ? names[0] : "\(names.count) at your table")
+                .foodARFont(.overlay)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, FoodARTheme.Spacing.small)
+        .frame(minHeight: 36)
+        .cameraOverlayBacking(Capsule(style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("At your table: \(names.joined(separator: ", "))")
+    }
+}

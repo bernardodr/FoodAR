@@ -1,4 +1,6 @@
+import ARKit
 import AVFoundation
+import MultipeerConnectivity
 import Observation
 import RealityKit
 import SwiftUI
@@ -59,6 +61,8 @@ final class ExperienceViewModel {
     private(set) var shutterFeedback = 0
     private(set) var photoFlash = 0
     private(set) var captureMessage: String?
+    /// Names of friends at the table (multiplayer, experimental).
+    private(set) var tableFriends: [String] = []
 
     // MARK: Non-observed plumbing
 
@@ -73,6 +77,9 @@ final class ExperienceViewModel {
     @ObservationIgnored private var hasStarted = false
     @ObservationIgnored private var captureService: ARCaptureService?
     @ObservationIgnored private var captureMessageTask: Task<Void, Never>?
+    @ObservationIgnored private var table: TableSession?
+    @ObservationIgnored private var peerSessions: [MCPeerID: UUID] = [:]
+    @ObservationIgnored private var peerNames: [MCPeerID: String] = [:]
 
     init(menuRepository: MenuRepository = MenuRepository()) {
         self.menuRepository = menuRepository
@@ -388,6 +395,59 @@ final class ExperienceViewModel {
         dish.thumbnailAsset.flatMap { UIImage(named: $0) }
     }
 
+    // MARK: Shared table (multiplayer, experimental)
+
+    private func setUpTable(for controller: ARSceneController) {
+        let table = TableSession()
+        controller.collaborationEnabled = true
+        controller.onCollaborationData = { [weak table] data in
+            guard let body = try? NSKeyedArchiver.archivedData(withRootObject: data, requiringSecureCoding: true) else { return }
+            table?.send(collaborationData: body, reliable: data.priority == .critical)
+        }
+        table.onCollaborationData = { [weak controller] body in
+            guard let data = try? NSKeyedUnarchiver.unarchivedObject(ofClass: ARSession.CollaborationData.self,
+                                                                     from: body) else { return }
+            controller?.receiveCollaborationData(data)
+        }
+        table.onPresence = { [weak self] presence, peer in
+            self?.handlePresence(presence, from: peer)
+        }
+        table.onPeersChanged = { [weak self] peers in
+            self?.peersChanged(peers)
+        }
+        self.table = table
+        table.start()
+    }
+
+    private func handlePresence(_ presence: TablePresence, from peer: MCPeerID) {
+        peerSessions[peer] = presence.sessionID
+        peerNames[peer] = presence.name
+        let dish = presence.dishID.flatMap { id in menu?.dishes.first { $0.id == id } }
+        sceneController?.remoteDiners.update(sessionID: presence.sessionID, name: presence.name, dish: dish)
+        refreshFriends()
+    }
+
+    private func peersChanged(_ peers: [MCPeerID]) {
+        for (peer, sessionID) in peerSessions where !peers.contains(peer) {
+            sceneController?.remoteDiners.remove(sessionID: sessionID)
+            peerSessions[peer] = nil
+            peerNames[peer] = nil
+        }
+        refreshFriends()
+        broadcastPresence() // newcomers learn what this phone is showing
+    }
+
+    private func refreshFriends() {
+        tableFriends = (table?.connectedPeers ?? []).map { peerNames[$0] ?? $0.displayName }
+    }
+
+    private func broadcastPresence() {
+        guard let table, let controller = sceneController else { return }
+        let dishID = (mode == .ar && placement == .placed) ? committedDish?.id : nil
+        table.send(presence: TablePresence(sessionID: controller.sessionIdentifier,
+                                           name: table.displayName, dishID: dishID))
+    }
+
     // MARK: Mode routing
 
     private func loadMenu() {
@@ -435,6 +495,7 @@ final class ExperienceViewModel {
             }
             modelRepository = models
             sceneController = controller
+            setUpTable(for: controller)
         }
         previewReason = nil
         dishIssue = nil
@@ -466,9 +527,11 @@ final class ExperienceViewModel {
     private func handle(_ event: ARSceneEvent) {
         switch event {
         case .placementChanged(let state):
+            let wasPlaced = placement == .placed
             placement = state
             if state == .ready { missedSurface = false }
             pushReticlePoint()
+            if wasPlaced != (state == .placed) { broadcastPresence() }
         case .trackingChanged(let state):
             tracking = state
         case .placementLost:
@@ -529,6 +592,7 @@ final class ExperienceViewModel {
 
     private func didCommitSelection(of dish: Dish, in menu: RestaurantMenu) {
         selectionFeedback += 1
+        broadcastPresence()
         let price = dish.formattedPrice(currencyCode: menu.currencyCode)
         UIAccessibility.post(notification: .announcement, argument: "\(dish.name), \(price)")
     }

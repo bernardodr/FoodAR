@@ -93,6 +93,12 @@ struct FoodARExperienceView: View {
                         showsReposition: false,
                         onReposition: { model.reposition() }
                     )
+                    .overlay(alignment: .trailing) {
+                        if !model.tableFriends.isEmpty {
+                            TablePresencePill(names: model.tableFriends)
+                                .transition(.opacity)
+                        }
+                    }
                     .padding(.horizontal, 16)
                     .padding(.top, 4)
                 }
